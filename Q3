@@ -1,0 +1,163 @@
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+
+// 1. Pet Class
+class Pet {
+    private String name;
+    private String species;
+    private String breed;
+    private int age;
+    private String healthRecord;
+    private boolean isAdopted;
+    private String adopterName;
+
+    public Pet(String name, String species, String breed, int age, String healthRecord) {
+        this.name = name;
+        this.species = species;
+        this.breed = breed;
+        this.age = age;
+        this.healthRecord = healthRecord;
+        this.isAdopted = false;
+        this.adopterName = null;
+    }
+
+    public void adopt(String adopterName) {
+        this.isAdopted = true;
+        this.adopterName = adopterName;
+    }
+
+    public void getDetails() {
+        System.out.println("PetName: " + name);
+        System.out.println("Species: " + species);
+        System.out.println("Breed: " + breed);
+        System.out.println("Age: " + age);
+        System.out.println("HealthRecord: " + healthRecord);
+        System.out.println("Adopted: " + (isAdopted ? "adopted" : "not adopted"));
+        System.out.println("AdopterName: " + adopterName);
+        System.out.println(); 
+    }
+
+    public String getName() { return name; }
+    public String getSpecies() { return species; }
+    public int getAge() { return age; }
+    public boolean isAdopted() { return isAdopted; }
+}
+
+// 2. Adopter Class
+class Adopter {
+    private String name;
+    private String preferredSpecies;
+    private String preferredAgeRange; 
+
+    public Adopter(String name, String preferredSpecies, String preferredAgeRange) {
+        this.name = name;
+        this.preferredSpecies = preferredSpecies;
+        this.preferredAgeRange = preferredAgeRange;
+    }
+
+    public String getName() { return name; }
+
+    public void viewMatchingPets(PetAdoptionCentre centre) {
+        ArrayList<Pet> allPets = centre.getPets();
+        boolean found = false;
+
+        // Parse age range "min-max"
+        String[] parts = preferredAgeRange.split("-");
+        int minAge = Integer.parseInt(parts[0]);
+        int maxAge = Integer.parseInt(parts[1]);
+
+        for (Pet pet : allPets) {
+            // Check species (ignore case), age range, and adoption status
+            if (pet.getSpecies().equalsIgnoreCase(preferredSpecies) &&
+                pet.getAge() >= minAge && 
+                pet.getAge() <= maxAge && 
+                !pet.isAdopted()) {
+                
+                pet.getDetails();
+                found = true;
+            }
+        }
+
+        if (!found) {
+            System.out.println("No matching pets found.");
+        }
+    }
+}
+
+// 3. PetAdoptionCentre Class
+class PetAdoptionCentre {
+    private ArrayList<Pet> pets;
+
+    public PetAdoptionCentre() {
+        this.pets = new ArrayList<>();
+    }
+
+    public void addPet(Pet pet) {
+        pets.add(pet);
+    }
+
+    // Displays available pets in ascending order of age
+    public void viewAvailablePets() {
+        ArrayList<Pet> availablePets = new ArrayList<>();
+        for (Pet p : pets) {
+            if (!p.isAdopted()) {
+                availablePets.add(p);
+            }
+        }
+
+        // Sort by age ascending
+        Collections.sort(availablePets, Comparator.comparingInt(Pet::getAge));
+
+        for (Pet p : availablePets) {
+            p.getDetails();
+        }
+    }
+
+    public Pet getPetByName(String petName) {
+        for (Pet p : pets) {
+            if (p.getName().equalsIgnoreCase(petName)) {
+                return p;
+            }
+        }
+        return null;
+    }
+
+    public void adoptPet(Pet pet, Adopter adopter) {
+        if (pet != null && !pet.isAdopted()) {
+            pet.adopt(adopter.getName());
+        } else {
+            System.out.println("Pet not found or already adopted.");
+        }
+    }
+
+    public ArrayList<Pet> getPets() {
+        return pets;
+    }
+}
+
+// 4. Test Program (Main Class)
+public class PetAdoptionTest {
+    public static void main(String[] args) {
+        PetAdoptionCentre centre = new PetAdoptionCentre();
+
+        // Adding pets to the centre
+        centre.addPet(new Pet("Buddy", "Dog", "Labrador", 3, "Healthy"));
+        centre.addPet(new Pet("Whiskers", "Cat", "Siamese", 2, "Vaccinated"));
+
+        // Viewing available pets
+        System.out.println("Available pets:");
+        centre.viewAvailablePets(); 
+
+        // Adopter matching and adoption process
+        Adopter adopter1 = new Adopter("John", "Dog", "1-4");
+        System.out.println("\nMatching pets for John:");
+        adopter1.viewMatchingPets(centre);
+
+        System.out.println("\nJohn adopts Buddy:");
+        centre.adoptPet(centre.getPetByName("Buddy"), adopter1);
+
+        System.out.println("\nAvailable pets after adoption:");
+        centre.viewAvailablePets();
+    }
+}
